@@ -15,6 +15,7 @@ pub(crate) const MAX_DIRECTORY_ENTRIES: usize = 4_096;
 pub(crate) fn read_discovered_plugin(
     directory: &Path,
     source: PluginSource,
+    host_version: &semver::Version,
 ) -> Result<DiscoveredPlugin, PluginLoaderError> {
     let manifest_path = directory.join(MANIFEST_FILE);
     let bytes = fs::read(&manifest_path).map_err(|error| {
@@ -35,7 +36,7 @@ pub(crate) fn read_discovered_plugin(
     } else if !manifest.target_matches_current_platform() {
         available = false;
         reason = Some("plugin has no build for this platform".to_owned());
-    } else if let Some(mismatch) = host_version_mismatch(&manifest) {
+    } else if let Some(mismatch) = host_version_mismatch(&manifest, host_version) {
         available = false;
         reason = Some(mismatch);
     } else if cfg!(target_os = "android")
@@ -100,10 +101,9 @@ fn host_version_matches(requirement: &semver::VersionReq, host: &semver::Version
     requirement.matches(&compatibility_host)
 }
 
-fn host_version_mismatch(manifest: &PluginManifest) -> Option<String> {
+fn host_version_mismatch(manifest: &PluginManifest, host: &semver::Version) -> Option<String> {
     let requirement = manifest.metadata.host_requirement()?;
-    let host = semver::Version::parse(env!("CARGO_PKG_VERSION")).ok()?;
-    (!host_version_matches(&requirement, &host)).then(|| {
+    (!host_version_matches(&requirement, host)).then(|| {
         format!(
             "plugin requires TikTools {} (this host is {host})",
             manifest.metadata.engine.as_deref().unwrap_or_default()

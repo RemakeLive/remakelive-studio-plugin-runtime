@@ -77,7 +77,7 @@ impl PluginManager {
                 if !kind.is_dir() {
                     continue;
                 }
-                match read_discovered_plugin(&directory, root.source) {
+                match read_discovered_plugin(&directory, root.source, &self.host_version) {
                     Ok(plugin) => {
                         if let Some(previous) =
                             discovered.insert(plugin.manifest.id.clone(), plugin)

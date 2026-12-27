@@ -2141,6 +2141,45 @@ async fn napi_vm_startup_handshake_is_bounded_by_the_manager_deadline() {
 }
 
 #[test]
+fn each_manager_checks_the_application_version_on_every_scan() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    write_plugin_with_runtime(root, "chat", "process");
+    let path = root.join("chat/plugin.json");
+    let manifest: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let set_range = |range: &str| {
+        let mut versioned = manifest.clone();
+        versioned["engines"] = serde_json::json!({"tiktools": range});
+        fs::write(&path, serde_json::to_vec(&versioned).unwrap()).unwrap();
+    };
+    set_range(">=4.8.0, <5.0.0");
+    let roots = vec![PluginRoot {
+        path: root.to_owned(),
+        source: PluginSource::User,
+    }];
+    let current = PluginManager::for_host(roots.clone(), "4.8.0-alpha.5".parse().unwrap());
+    let older = PluginManager::with_runtimes_for_host(
+        roots,
+        RuntimeRegistry::new(),
+        semver::Version::new(4, 7, 0),
+    );
+    assert!(current.scan().unwrap()[0].available);
+    let rejected = older.scan().unwrap();
+    assert!(!rejected[0].available);
+    assert!(rejected[0]
+        .reason
+        .as_deref()
+        .unwrap()
+        .contains("this host is 4.7.0"));
+
+    set_range(">=4.7.0, <4.8.0");
+    assert!(!current.scan().unwrap()[0].available);
+    assert!(older.scan().unwrap()[0].available);
+    set_range(">=4.9.0");
+    assert!(!current.scan().unwrap()[0].available);
+}
+
+#[test]
 fn repo_example_is_discovered_loaded_and_unloaded() {
     let root = temp_root();
     fs::create_dir_all(root.join("repo.game")).unwrap();

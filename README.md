@@ -8,6 +8,14 @@ Run `cargo test --locked --workspace` with Rust 1.100 or newer. Windows builds n
 
 Extracted from RemakeLive/TikTools-app at 18b7bb41a under the MIT license.
 
+## Host version
+
+Use `PluginManager::for_host(roots, version)` to pass the running application's
+SemVer to discovery. Use `PluginManager::with_runtimes_for_host` for a custom
+runtime registry. Provide the same base version to the package installer.
+Discovery treats a prerelease such as 4.8.0-alpha.5 as 4.8.0 for engine
+ranges. The legacy constructors default to the loader crate version.
+
 ## Installer interface
 
 `tiktools-plugin-installer` exposes the transactional package store, installer

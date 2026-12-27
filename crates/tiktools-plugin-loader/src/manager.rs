@@ -202,6 +202,7 @@ type UncertainStartups =
 /// - `worker` mutex: cleanup/stop recovers (`finish_stop` takes the handle
 ///   after the instance is already out of the map).
 pub struct PluginManager {
+    host_version: semver::Version,
     roots: Vec<PluginRoot>,
     registry: RwLock<PluginRegistry>,
     runtimes: RuntimeRegistry,
@@ -251,12 +252,33 @@ pub struct PluginManager {
 const EMIT_BUS_CAPACITY: usize = 256;
 
 impl PluginManager {
+    /// Legacy constructor for applications versioned in lockstep with this crate.
     pub fn new(roots: Vec<PluginRoot>) -> Self {
         Self::with_runtimes(roots, RuntimeRegistry::new())
     }
 
+    /// Legacy constructor for applications versioned in lockstep with this crate.
     pub fn with_runtimes(roots: Vec<PluginRoot>, runtimes: RuntimeRegistry) -> Self {
+        Self::with_runtimes_for_host(
+            roots,
+            runtimes,
+            semver::Version::parse(env!("CARGO_PKG_VERSION")).expect("Cargo package version"),
+        )
+    }
+
+    /// Use the application's version for engine checks on every scan.
+    pub fn for_host(roots: Vec<PluginRoot>, host_version: semver::Version) -> Self {
+        Self::with_runtimes_for_host(roots, RuntimeRegistry::new(), host_version)
+    }
+
+    /// Like [`Self::for_host`], with an explicit set of guest runtimes.
+    pub fn with_runtimes_for_host(
+        roots: Vec<PluginRoot>,
+        runtimes: RuntimeRegistry,
+        host_version: semver::Version,
+    ) -> Self {
         Self {
+            host_version,
             roots,
             registry: RwLock::new(PluginRegistry::default()),
             runtimes,

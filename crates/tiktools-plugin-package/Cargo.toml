@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "The TikTools .plugin package format: safe extraction, packing, checksums, and signatures"
+description = "The RemakeLive Studio .plugin package format: safe extraction, packing, checksums, and signatures"
 publish = false
 
 [dependencies]

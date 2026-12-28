@@ -2,7 +2,7 @@
 //! package (built from `tests/fixtures/native-tsfn`) is staged into a copy
 //! of the `napi-vm-native` guest fixture through the SDK staging library,
 //! declared in `nativeAddons` as `{ package, root }`, and driven through
-//! load, sync calls, idle TSFN delivery, shutdown, and reload. TikTools
+//! load, sync calls, idle TSFN delivery, shutdown, and reload. RemakeLive Studio
 //! selects the exact host `.node` from the package root and exposes it as
 //! a native `require()` alias; guests load it through `node:module`
 //! `createRequire` without executing any package loader. Negative tests

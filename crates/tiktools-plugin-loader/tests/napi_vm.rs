@@ -72,7 +72,7 @@ fn fixture_manifest_parses_as_napi_vm() {
     manifest.validate_compatibility().unwrap();
     assert!(manifest.target_matches_current_platform());
     // The napi-vm compatibility subset rides along in the same file without
-    // disturbing the TikTools parse.
+    // disturbing the RemakeLive Studio parse.
     let raw: Value =
         serde_json::from_str(&fs::read_to_string(fixture_dir().join("plugin.json")).unwrap())
             .unwrap();

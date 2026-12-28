@@ -124,14 +124,14 @@ fn check_manifest(manifest: &PluginManifest) -> Result<(), PluginLoaderError> {
 /// the manifest plus the provenance of the installed package, and no other
 /// loader code makes trust distinctions for native code.
 ///
-/// Native addons execute with TikTools process privileges and are not
+/// Native addons execute with RemakeLive Studio process privileges and are not
 /// sandboxed. The default napi-vm manifest is `Sandboxed`, so enabling
 /// native code requires the manifest to opt out explicitly with
 /// `"trust": "trusted"`. Internally pinned hashes and `checksums.json`
 /// are integrity metadata — they prove the files are the ones that were
 /// packaged, never that the native code is trustworthy — so install-time
 /// provenance narrowing (quarantine or consent for user-installed
-/// archives) belongs in this function when TikTools adds it.
+/// archives) belongs in this function when RemakeLive Studio adds it.
 pub fn native_addons_allowed(manifest: &PluginManifest, source: PluginSource) -> bool {
     use tiktools_plugin_api::PluginTrust;
 
@@ -141,7 +141,7 @@ pub fn native_addons_allowed(manifest: &PluginManifest, source: PluginSource) ->
     match source {
         // The operator's own checkout: same trust as running a local build.
         PluginSource::Development => true,
-        // Shipped with TikTools, or installed from a checksummed archive
+        // Shipped with RemakeLive Studio, or installed from a checksummed archive
         // whose manifest explicitly opts into trusted native code.
         PluginSource::Builtin | PluginSource::User => true,
     }
@@ -150,7 +150,7 @@ pub fn native_addons_allowed(manifest: &PluginManifest, source: PluginSource) ->
 pub(crate) fn untrusted_native_addons(id: &str) -> PluginLoaderError {
     PluginLoaderError::Runtime(format!(
         "napi-vm plugin `{id}` declares native addons but is not trusted; \
-         native addons execute with TikTools process privileges and are not sandboxed"
+         native addons execute with RemakeLive Studio process privileges and are not sandboxed"
     ))
 }
 
@@ -240,7 +240,7 @@ fn guest_context(manifest: &PluginManifest) -> serde_json::Value {
     })
 }
 
-/// Translates the TikTools manifest into the events request: a plugin that
+/// Translates the RemakeLive Studio manifest into the events request: a plugin that
 /// declares the publish capability gets the `tiktools:events` module. The
 /// guest import still requires core's per-event validation on delivery.
 fn events_push_for(

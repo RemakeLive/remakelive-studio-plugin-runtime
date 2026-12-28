@@ -105,7 +105,7 @@ fn host_version_mismatch(manifest: &PluginManifest, host: &semver::Version) -> O
     let requirement = manifest.metadata.host_requirement()?;
     (!host_version_matches(&requirement, host)).then(|| {
         format!(
-            "plugin requires TikTools {} (this host is {host})",
+            "plugin requires RemakeLive Studio {} (this host is {host})",
             manifest.metadata.engine.as_deref().unwrap_or_default()
         )
     })

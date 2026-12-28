@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Runtime discovery and loading for TikTools plugins"
+description = "Runtime discovery and loading for RemakeLive Studio plugins"
 
 [features]
 default = ["native-plugins", "napi-vm-node-api"]

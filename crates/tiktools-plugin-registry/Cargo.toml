@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "TikTools plugin registry protocol v1: client, resolver, downloader, and static index writer"
+description = "RemakeLive Studio plugin registry protocol v1: client, resolver, downloader, and static index writer"
 publish = false
 
 [dependencies]
